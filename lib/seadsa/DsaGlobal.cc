@@ -526,6 +526,10 @@ void ContextSensitiveGlobalAnalysis::propagateTopDown(const DsaCallSite &cs,
   const bool noescape = true;
   TopDownAnalysis::cloneAndResolveArguments(cs, callerG, calleeG,
                                             flowSensitiveOpt, noescape);
+  // As in regular top-down analysis, discard caller-only context copies after
+  // each propagation. The helper compresses first to satisfy remove_dead()'s
+  // precondition, including resolution of call-site cells.
+  TopDownAnalysis::removeForeignNodes(calleeG);
 
   LOG(
       "dsa-global", if (decidePropagation(cs, calleeG, callerG) == DOWN) {
